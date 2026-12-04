@@ -5,6 +5,8 @@ import type { Slide } from '../../model/slides/Slide.ts';
 import {
     type Area,
     type ImageArea,
+    type ImageScaling,
+    imageScalingOf,
     type QrCodeArea,
     textAlignOf,
     type TextArea,
@@ -42,16 +44,37 @@ const TEXT_MARGINS: Record<VerticalAlign, { marginTop?: 'auto', marginBottom?: '
 };
 
 /**
- * The image covers the area; the alignment decides which part stays visible when it is cropped vertically.
+ * Size of the image inside its area for the modes that fill only one side, keeping the aspect ratio.
+ * Auto fit keeps the area's size and uses object-fit instead, see ImageAreaComponent.
  */
-const ImageAreaComponent = ({ area }: { area: ImageArea }): ReactElement => (
-    <img
-        src={area.image}
-        alt=""
-        className="w-100 h-100 d-block"
-        style={{ objectFit: 'cover', objectPosition: OBJECT_POSITION[verticalAlignOf(area)] }}
-    />
-);
+const IMAGE_SCALING_STYLES: Record<Exclude<ImageScaling, 'auto-fit'>, CSSProperties> = {
+    'fit-width': { width: '100%', height: 'auto' },
+    'fit-height': { width: 'auto', height: '100%' },
+};
+
+/**
+ * Auto fit covers the area, cropping the overflow; the vertical alignment decides which part stays visible.
+ * Fit width / height scale the image to the full width / height of the area and crop the other side.
+ */
+const ImageAreaComponent = ({ area }: { area: ImageArea }): ReactElement => {
+    const verticalAlign = verticalAlignOf(area);
+    const scaling = imageScalingOf(area);
+    if (scaling === 'auto-fit') {
+        return (
+            <img
+                src={area.image}
+                alt=""
+                className="w-100 h-100 d-block"
+                style={{ objectFit: 'cover', objectPosition: OBJECT_POSITION[verticalAlign] }}
+            />
+        );
+    }
+    return (
+        <div className={`w-100 h-100 d-flex justify-content-center overflow-hidden ${ALIGN_ITEMS[verticalAlign]}`}>
+            <img src={area.image} alt="" className="d-block" style={IMAGE_SCALING_STYLES[scaling]} />
+        </div>
+    );
+};
 
 const TextAreaComponent = ({ area }: { area: TextArea }): ReactElement => (
     <div className="w-100 h-100 overflow-auto area-padding d-flex flex-column">

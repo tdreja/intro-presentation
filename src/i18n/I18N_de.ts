@@ -61,6 +61,7 @@ export const i18n_de: Labels = {
         ariaPickImage: 'Neues Bild auswählen',
         errorReadImage: 'Das Bild konnte nicht gelesen werden',
         ariaQrCodeUrl: 'URL des QR-Codes',
+        ariaImageScaling: 'Bildskalierung',
         actionFullWidth: 'Volle Breite',
         tooltipFullWidth: 'Bereich über die ganze Breite der Folie ziehen',
         actionFullHeight: 'Volle Höhe',
@@ -80,6 +81,11 @@ export const i18n_de: Labels = {
         left: 'Links',
         center: 'Zentriert',
         right: 'Rechts',
+    },
+    imageScalings: {
+        'auto-fit': 'Automatisch',
+        'fit-width': 'Breite',
+        'fit-height': 'Höhe',
     },
     defaults: {
         newText: '# Neuer Text',

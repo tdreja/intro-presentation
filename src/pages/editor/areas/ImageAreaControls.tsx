@@ -1,6 +1,8 @@
-import { type ChangeEvent, type ReactElement, useRef, useState } from 'react';
+import { type ChangeEvent, type ReactElement, useId, useRef, useState } from 'react';
+import ToggleButton from 'react-bootstrap/ToggleButton';
+import ToggleButtonGroup from 'react-bootstrap/ToggleButtonGroup';
 import { importFromBlob } from '../../../model/slides/Image.ts';
-import type { ImageArea } from '../../../model/slides/Area.ts';
+import { type ImageArea, type ImageScaling, IMAGE_SCALINGS, imageScalingOf } from '../../../model/slides/Area.ts';
 import { useI18n } from '../../../i18n/I18N.ts';
 
 type Props = {
@@ -17,7 +19,9 @@ type Props = {
  * and buttons to stretch the area across the whole width or height of the slide.
  */
 export const ImageAreaControls = ({ area, onUpdate, onFill }: Props): ReactElement => {
-    const labels = useI18n().areaEditing;
+    const allLabels = useI18n();
+    const labels = allLabels.areaEditing;
+    const scalingName = useId();
     const inputRef = useRef<HTMLInputElement>(null);
     const [error, setError] = useState<string | null>(null);
 
@@ -45,6 +49,20 @@ export const ImageAreaControls = ({ area, onUpdate, onFill }: Props): ReactEleme
                 {' '}
                 {labels.actionUploadImage}
             </button>
+            <ToggleButtonGroup
+                type="radio"
+                name={scalingName}
+                size="sm"
+                value={imageScalingOf(area)}
+                onChange={(scaling: ImageScaling) => onUpdate({ ...area, scaling })}
+                aria-label={labels.ariaImageScaling}
+            >
+                {IMAGE_SCALINGS.map(scaling => (
+                    <ToggleButton key={scaling} id={`${scalingName}-${scaling}`} value={scaling} variant="outline-secondary" className="text-nowrap">
+                        {allLabels.imageScalings[scaling]}
+                    </ToggleButton>
+                ))}
+            </ToggleButtonGroup>
             <div className="btn-group btn-group-sm">
                 <button type="button" className="btn btn-outline-secondary text-nowrap" onClick={() => onFill('width')} title={labels.tooltipFullWidth}>
                     &#8596;

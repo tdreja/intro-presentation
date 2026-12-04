@@ -61,6 +61,7 @@ export const i18n_en: Labels = {
         ariaPickImage: 'Pick a new image',
         errorReadImage: 'Could not read the image',
         ariaQrCodeUrl: 'QR code URL',
+        ariaImageScaling: 'Image scaling',
         actionFullWidth: 'Full width',
         tooltipFullWidth: 'Stretch the area across the whole width of the slide',
         actionFullHeight: 'Full height',
@@ -80,6 +81,11 @@ export const i18n_en: Labels = {
         left: 'Left',
         center: 'Center',
         right: 'Right',
+    },
+    imageScalings: {
+        'auto-fit': 'Auto fit',
+        'fit-width': 'Fit width',
+        'fit-height': 'Fit height',
     },
     defaults: {
         newText: '# New text',

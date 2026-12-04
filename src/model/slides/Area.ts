@@ -27,6 +27,13 @@ export type TextAlign = 'left' | 'center' | 'right';
 export const TEXT_ALIGNS: readonly TextAlign[] = ['left', 'center', 'right'];
 
 /**
+ * How the image of an image area is scaled to the area
+ */
+export type ImageScaling = 'auto-fit' | 'fit-width' | 'fit-height';
+
+export const IMAGE_SCALINGS: readonly ImageScaling[] = ['auto-fit', 'fit-width', 'fit-height'];
+
+/**
  * Position and size of a rectangle on a slide, in unscaled slide units (see {@link Slide.width}).
  */
 export interface Bounds {
@@ -65,6 +72,10 @@ export interface ImageArea extends BaseArea {
      * Image as Base64 data URL. Raster images are re-encoded to WEBP in the browser.
      */
     readonly image: Base64Image
+    /**
+     * How the image is scaled to the area. Absent means auto fit, see {@link imageScalingOf}.
+     */
+    readonly scaling?: ImageScaling
 }
 
 /**
@@ -127,6 +138,17 @@ function parseTextAlign(json: unknown): TextAlign | null {
 }
 
 /**
+ * Effective scaling of an image area: the image covers the area unless set otherwise.
+ */
+export function imageScalingOf(area: ImageArea): ImageScaling {
+    return area.scaling ?? 'auto-fit';
+}
+
+function parseImageScaling(json: unknown): ImageScaling | null {
+    return IMAGE_SCALINGS.find(scaling => scaling === json) ?? null;
+}
+
+/**
  * Reads the position and size of an area. Positions may be any finite number, sizes must be positive.
  */
 function parseBounds(parsed: RawJsonArea): Bounds | null {
@@ -159,7 +181,14 @@ export const AREA_CONVERTER: JsonConverter<Area, RawJsonArea> = {
         switch (parsed.areaType) {
             case 'image': {
                 const image = BASE_64_IMAGE_CONVERTER.fromJson(parsed.image);
-                return image ? { areaType: 'image', ...common, image } : null;
+                if (!image) {
+                    return null;
+                }
+                // Like the alignments, an invalid or missing value is left out, so the default applies
+                const scaling = parseImageScaling(parsed.scaling);
+                return scaling
+                    ? { areaType: 'image', ...common, image, scaling }
+                    : { areaType: 'image', ...common, image };
             }
             case 'text': {
                 const text = STRING_CONVERTER.fromJson(parsed.text);
@@ -187,7 +216,9 @@ export const AREA_CONVERTER: JsonConverter<Area, RawJsonArea> = {
         const common = data.verticalAlign ? { ...bounds, verticalAlign: data.verticalAlign } : bounds;
         switch (data.areaType) {
             case 'image':
-                return { areaType: 'image', ...common, image: BASE_64_IMAGE_CONVERTER.toJson(data.image) };
+                return data.scaling
+                    ? { areaType: 'image', ...common, image: BASE_64_IMAGE_CONVERTER.toJson(data.image), scaling: data.scaling }
+                    : { areaType: 'image', ...common, image: BASE_64_IMAGE_CONVERTER.toJson(data.image) };
             case 'text':
                 return data.textAlign
                     ? { areaType: 'text', ...common, text: data.text, textAlign: data.textAlign }

@@ -3,6 +3,9 @@ import {
     defaultVerticalAlign,
     AREA_CONVERTER,
     type Area,
+    IMAGE_SCALINGS,
+    type ImageScaling,
+    imageScalingOf,
     TEXT_ALIGNS,
     textAlignOf,
     type TextArea,
@@ -191,5 +194,40 @@ describe('text alignment', () => {
 
     test('other area types ignore textAlign', () => {
         expect(AREA_CONVERTER.fromJson({ ...QR_AREA, textAlign: 'center' })).toEqual(QR_AREA);
+    });
+});
+
+// ---------------------------------------------------------------------------
+// Image scaling
+// ---------------------------------------------------------------------------
+
+describe('image scaling', () => {
+    const scalingOf = (scaling: ImageScaling): Area => ({ ...IMAGE_AREA, scaling });
+
+    test('imageScalingOf defaults to auto-fit', () => {
+        expect(imageScalingOf({ areaType: 'image', ...BOUNDS, image: PLACEHOLDER_IMAGE })).toBe('auto-fit');
+        expect(imageScalingOf({ areaType: 'image', ...BOUNDS, image: PLACEHOLDER_IMAGE, scaling: 'fit-width' })).toBe('fit-width');
+    });
+
+    test('leaves out scaling when it is not set', () => {
+        expect(AREA_CONVERTER.toJson(IMAGE_AREA)).not.toHaveProperty('scaling');
+    });
+
+    test.each(IMAGE_SCALINGS)('round-trips scaling %s', (scaling) => {
+        const area = scalingOf(scaling);
+        const json = JSON.parse(JSON.stringify(AREA_CONVERTER.toJson(area)));
+        expect(json.scaling).toBe(scaling);
+        expect(AREA_CONVERTER.fromJson(json)).toEqual(area);
+    });
+
+    test.each(['auto', 'WIDTH', 5, null])('fromJson drops the invalid scaling %s', (scaling) => {
+        const area = AREA_CONVERTER.fromJson({ ...IMAGE_AREA, scaling });
+        expect(area).toEqual(IMAGE_AREA);
+        expect(area).not.toHaveProperty('scaling');
+    });
+
+    test('other area types ignore scaling', () => {
+        expect(AREA_CONVERTER.fromJson({ ...QR_AREA, scaling: 'fit-width' })).toEqual(QR_AREA);
+        expect(AREA_CONVERTER.fromJson({ ...TEXT_AREA, scaling: 'fit-height' })).toEqual(TEXT_AREA);
     });
 });

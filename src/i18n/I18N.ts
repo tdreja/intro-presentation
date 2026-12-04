@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { AreaType, TextAlign, VerticalAlign } from '../model/slides/Area.ts';
+import type { AreaType, ImageScaling, TextAlign, VerticalAlign } from '../model/slides/Area.ts';
 import { i18n_de } from './I18N_de.ts';
 import { i18n_en } from './I18N_en.ts';
 
@@ -20,6 +20,7 @@ export interface Labels {
     areaTypes: AreaTypeLabels
     verticalAligns: VerticalAlignLabels
     textAligns: TextAlignLabels
+    imageScalings: ImageScalingLabels
     defaults: DefaultContentLabels
 }
 
@@ -42,6 +43,13 @@ export type VerticalAlignLabels = {
  */
 export type TextAlignLabels = {
     [align in TextAlign]: string;
+};
+
+/**
+ * Labels for the scaling of an image area.
+ */
+export type ImageScalingLabels = {
+    [scaling in ImageScaling]: string;
 };
 
 /**
@@ -126,6 +134,7 @@ export interface AreaEditingLabels {
     ariaPickImage: string
     errorReadImage: string
     ariaQrCodeUrl: string
+    ariaImageScaling: string
     actionFullWidth: string
     tooltipFullWidth: string
     actionFullHeight: string
