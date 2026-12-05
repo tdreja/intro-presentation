@@ -4,6 +4,7 @@ import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Temporal } from '@js-temporal/polyfill';
 import { asAppId, type AppId } from '../model/identifier/AppId.ts';
 import { SLIDE_SHOW_CONVERTER, type SlideShow } from '../model/slides/SlideShow.ts';
+import { DEFAULT_THEME, type Theme } from '../model/slides/Theme.ts';
 import {
     closeDatabase,
     createLatestOnlyWriter,
@@ -48,8 +49,8 @@ afterEach(async () => {
 const OLDER_ID = asAppId('slide-2026-01-01-00-00-00-000_v2')!;
 const NEWER_ID = asAppId('slide-2026-06-15-12-30-00-000_v2')!;
 
-function makeSlideShow(id: AppId, darkMode?: boolean): SlideShow {
-    return { id, slides: [], timePerSlide: Temporal.Duration.from({ seconds: 10 }), darkMode };
+function makeSlideShow(id: AppId, theme: Theme = DEFAULT_THEME): SlideShow {
+    return { id, slides: [], timePerSlide: Temporal.Duration.from({ seconds: 10 }), theme };
 }
 
 // ---------------------------------------------------------------------------
@@ -84,8 +85,8 @@ describe('saveSlideShow', () => {
 
     test('overwrites a slideshow with the same id (e.g. after re-encoding its images)', async () => {
         await saveSlideShow(makeSlideShow(OLDER_ID));
-        await saveSlideShow(makeSlideShow(OLDER_ID, true));
-        expect((await loadSlideShow())!.darkMode).toBe(true);
+        await saveSlideShow(makeSlideShow(OLDER_ID, 'default-dark'));
+        expect((await loadSlideShow())!.theme).toBe('default-dark');
     });
 });
 

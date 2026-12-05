@@ -3,6 +3,7 @@ import { APP_ID_CONVERTER, type AppId } from '../identifier/AppId.ts';
 import { SLIDE_CONVERTER, type Slide } from './Slide.ts';
 import type { JsonConverter, RawJson } from '../json/json.ts';
 import { ArrayConverter, DURATION_CONVERTER } from '../json/common.ts';
+import { DEFAULT_THEME, THEME_CONVERTER, type Theme } from './Theme.ts';
 
 /**
  * Represents a slideshow with multiple slides.
@@ -21,9 +22,9 @@ export interface SlideShow {
      */
     readonly timePerSlide: Temporal.Duration
     /**
-     * Whether the slideshow is displayed in dark mode. Null or absent means the system default is used.
+     * Visual theme the slideshow is displayed in.
      */
-    readonly darkMode?: boolean | null
+    readonly theme: Theme
 }
 
 export type RawJsonSlideShow = RawJson<SlideShow>;
@@ -48,8 +49,8 @@ export const SLIDE_SHOW_CONVERTER: JsonConverter<SlideShow, RawJsonSlideShow> = 
         if (!timePerSlide) {
             return null;
         }
-        const darkMode = typeof parsed.darkMode === 'boolean' ? parsed.darkMode : null;
-        return { id, slides, timePerSlide, darkMode };
+        const theme = THEME_CONVERTER.fromJson(parsed.theme) ?? DEFAULT_THEME;
+        return { id, slides, timePerSlide, theme };
     },
     toJson(data: SlideShow | null | undefined): RawJsonSlideShow | null {
         if (!data) {
@@ -59,7 +60,7 @@ export const SLIDE_SHOW_CONVERTER: JsonConverter<SlideShow, RawJsonSlideShow> = 
             id: APP_ID_CONVERTER.toJson(data.id),
             slides: SLIDES_CONVERTER.toJson(data.slides),
             timePerSlide: DURATION_CONVERTER.toJson(data.timePerSlide),
-            darkMode: data.darkMode ?? null,
+            theme: THEME_CONVERTER.toJson(data.theme),
         };
     },
 };

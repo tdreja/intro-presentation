@@ -35,7 +35,7 @@ export const SlideShowPage = ({ onOpenEditor }: Props): ReactElement => {
                 </div>
             );
         }
-        return <SlideTransition slide={currentSlide} darkMode={slideshow.darkMode} />;
+        return <SlideTransition slide={currentSlide} theme={slideshow.theme} />;
     };
 
     return (

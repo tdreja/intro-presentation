@@ -1,17 +1,18 @@
 import { type ReactElement, useState } from 'react';
 import type { Slide } from '../../model/slides/Slide.ts';
+import type { Theme } from '../../model/slides/Theme.ts';
 import { SlideCanvas } from './Slide.component.tsx';
 
 type Props = {
     slide: Slide
-    darkMode?: boolean | null
+    theme: Theme
 };
 
 /**
  * Shows the slide and moves it in from the right when another slide takes its place, while the previous one leaves to the left.
  * Changes to the content of the same slide are shown without animation.
  */
-export const SlideTransition = ({ slide, darkMode }: Props): ReactElement => {
+export const SlideTransition = ({ slide, theme }: Props): ReactElement => {
     const [shown, setShown] = useState(slide);
     const [leaving, setLeaving] = useState<Slide | null>(null);
 
@@ -40,7 +41,7 @@ export const SlideTransition = ({ slide, darkMode }: Props): ReactElement => {
                             }
                         }}
                     >
-                        <SlideCanvas slide={layer} darkMode={darkMode} />
+                        <SlideCanvas slide={layer} theme={theme} />
                     </div>
                 );
             })}

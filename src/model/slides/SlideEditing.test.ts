@@ -21,7 +21,7 @@ import {
     removeSlide,
     replaceSlide,
     setAreaBounds,
-    setDarkMode,
+    setTheme,
     updateArea,
 } from './SlideEditing';
 
@@ -38,6 +38,7 @@ const SHOW: SlideShow = {
     id: 'show-2020-01-01-00-00-00-000_v2' as AppId,
     slides: [SLIDE_A, SLIDE_B, SLIDE_C],
     timePerSlide: Temporal.Duration.from({ seconds: 10 }),
+    theme: 'default-light',
 };
 
 const ids = (show: SlideShow) => show.slides.map(slide => slide.slideId);
@@ -196,18 +197,18 @@ describe('slide operations', () => {
         expect(show.id > SHOW.id).toBe(true);
     });
 
-    test('setDarkMode switches the theme and bumps the ID', () => {
-        const dark = setDarkMode(SHOW, true);
-        expect(dark.darkMode).toBe(true);
+    test('setTheme switches the theme and bumps the ID', () => {
+        const dark = setTheme(SHOW, 'default-dark');
+        expect(dark.theme).toBe('default-dark');
         expect(dark.slides).toBe(SHOW.slides);
         expect(dark.id > SHOW.id).toBe(true);
-        expect(setDarkMode(dark, false).darkMode).toBe(false);
+        expect(setTheme(dark, 'default-light').theme).toBe('default-light');
     });
 
-    test('setDarkMode keeps the slideshow when nothing changes', () => {
-        expect(setDarkMode(SHOW, false)).toBe(SHOW);
-        const dark = { ...SHOW, darkMode: true };
-        expect(setDarkMode(dark, true)).toBe(dark);
+    test('setTheme keeps the slideshow when nothing changes', () => {
+        expect(setTheme(SHOW, 'default-light')).toBe(SHOW);
+        const dark = { ...SHOW, theme: 'default-dark' as const };
+        expect(setTheme(dark, 'default-dark')).toBe(dark);
     });
 
     test('never moves the ID backwards', () => {

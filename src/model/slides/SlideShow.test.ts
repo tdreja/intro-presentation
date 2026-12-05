@@ -4,6 +4,7 @@ import { findNextSlideId, findSlide, findSlideOrFirst, indexOfSlide, pickNewest,
 import type { AppId } from '../identifier/AppId';
 import type { Slide } from './Slide';
 import { PLACEHOLDER_IMAGE } from './Image';
+import { DEFAULT_THEME } from './Theme';
 
 const VALID_SHOW_ID = 'show-2026-08-18-10-00-00-000_v2' as AppId;
 const VALID_SLIDE_ID = 'slide-2026-08-18-10-00-00-000_v2' as AppId;
@@ -19,6 +20,7 @@ const MINIMAL_SLIDESHOW: SlideShow = {
     id: VALID_SHOW_ID,
     slides: [FULL_IMAGE_SLIDE],
     timePerSlide: VALID_TIME_PER_SLIDE,
+    theme: DEFAULT_THEME,
 };
 
 // ---------------------------------------------------------------------------
@@ -141,7 +143,7 @@ describe('SLIDE_SHOW_CONVERTER round-trip', () => {
     });
 
     test('SlideShow with empty slides array round-trips correctly', () => {
-        const empty: SlideShow = { id: VALID_SHOW_ID, slides: [], timePerSlide: VALID_TIME_PER_SLIDE };
+        const empty: SlideShow = { id: VALID_SHOW_ID, slides: [], timePerSlide: VALID_TIME_PER_SLIDE, theme: DEFAULT_THEME };
         const json = SLIDE_SHOW_CONVERTER.toJson(empty)!;
         const result = SLIDE_SHOW_CONVERTER.fromJson(json)!;
         expect(result).not.toBeNull();
@@ -182,7 +184,7 @@ describe('findSlide', () => {
     });
 
     test('returns null when the slides array is empty', () => {
-        const empty: SlideShow = { id: VALID_SHOW_ID, slides: [], timePerSlide: VALID_TIME_PER_SLIDE };
+        const empty: SlideShow = { id: VALID_SHOW_ID, slides: [], timePerSlide: VALID_TIME_PER_SLIDE, theme: DEFAULT_THEME };
         expect(findSlide(empty, VALID_SLIDE_ID)).toBeNull();
     });
 });
@@ -198,8 +200,8 @@ const OTHER_SLIDE_ID = 'slide-2099-01-01-00-00-00-000_v2' as AppId;
 const SLIDE_2: Slide = { slideId: SLIDE_2_ID, width: 1920, height: 1080, areas: [{ areaType: 'image', left: 0, top: 0, width: 100, height: 100, image: VALID_IMAGE }] };
 const SLIDE_3: Slide = { slideId: SLIDE_3_ID, width: 1920, height: 1080, areas: [{ areaType: 'image', left: 0, top: 0, width: 100, height: 100, image: VALID_IMAGE }] };
 
-const TWO_SLIDE_SHOW: SlideShow = { id: VALID_SHOW_ID, slides: [FULL_IMAGE_SLIDE, SLIDE_2], timePerSlide: VALID_TIME_PER_SLIDE };
-const THREE_SLIDE_SHOW: SlideShow = { id: VALID_SHOW_ID, slides: [FULL_IMAGE_SLIDE, SLIDE_2, SLIDE_3], timePerSlide: VALID_TIME_PER_SLIDE };
+const TWO_SLIDE_SHOW: SlideShow = { id: VALID_SHOW_ID, slides: [FULL_IMAGE_SLIDE, SLIDE_2], timePerSlide: VALID_TIME_PER_SLIDE, theme: DEFAULT_THEME };
+const THREE_SLIDE_SHOW: SlideShow = { id: VALID_SHOW_ID, slides: [FULL_IMAGE_SLIDE, SLIDE_2, SLIDE_3], timePerSlide: VALID_TIME_PER_SLIDE, theme: DEFAULT_THEME };
 
 // ---------------------------------------------------------------------------
 // indexOfSlide
@@ -223,7 +225,7 @@ describe('indexOfSlide', () => {
     });
 
     test('returns -1 for an empty slides array', () => {
-        const empty: SlideShow = { id: VALID_SHOW_ID, slides: [], timePerSlide: VALID_TIME_PER_SLIDE };
+        const empty: SlideShow = { id: VALID_SHOW_ID, slides: [], timePerSlide: VALID_TIME_PER_SLIDE, theme: DEFAULT_THEME };
         expect(indexOfSlide(empty, VALID_SLIDE_ID)).toBe(-1);
     });
 
@@ -254,7 +256,7 @@ describe('findNextSlideId', () => {
     });
 
     test('returns null for an empty slides array', () => {
-        const empty: SlideShow = { id: VALID_SHOW_ID, slides: [], timePerSlide: VALID_TIME_PER_SLIDE };
+        const empty: SlideShow = { id: VALID_SHOW_ID, slides: [], timePerSlide: VALID_TIME_PER_SLIDE, theme: DEFAULT_THEME };
         expect(findNextSlideId(empty, VALID_SLIDE_ID)).toBeNull();
     });
 
@@ -334,7 +336,7 @@ describe('SLIDE_SHOW_CONVERTER round-trip — timePerSlide', () => {
 });
 
 // ---------------------------------------------------------------------------
-// SLIDE_SHOW_CONVERTER — darkMode
+// SLIDE_SHOW_CONVERTER — theme
 // ---------------------------------------------------------------------------
 
 const BASE_VALID_JSON = {
@@ -346,71 +348,61 @@ const BASE_VALID_JSON = {
     timePerSlide: 'PT10S',
 };
 
-describe('SLIDE_SHOW_CONVERTER.fromJson — darkMode', () => {
-    test('reads darkMode: true', () => {
-        const result = SLIDE_SHOW_CONVERTER.fromJson({ ...BASE_VALID_JSON, darkMode: true })!;
-        expect(result.darkMode).toBe(true);
+describe('SLIDE_SHOW_CONVERTER.fromJson — theme', () => {
+    test('reads theme: default-light', () => {
+        const result = SLIDE_SHOW_CONVERTER.fromJson({ ...BASE_VALID_JSON, theme: 'default-light' })!;
+        expect(result.theme).toBe('default-light');
     });
 
-    test('reads darkMode: false', () => {
-        const result = SLIDE_SHOW_CONVERTER.fromJson({ ...BASE_VALID_JSON, darkMode: false })!;
-        expect(result.darkMode).toBe(false);
+    test('reads theme: default-dark', () => {
+        const result = SLIDE_SHOW_CONVERTER.fromJson({ ...BASE_VALID_JSON, theme: 'default-dark' })!;
+        expect(result.theme).toBe('default-dark');
     });
 
-    test('reads darkMode: null as null', () => {
-        const result = SLIDE_SHOW_CONVERTER.fromJson({ ...BASE_VALID_JSON, darkMode: null })!;
-        expect(result.darkMode).toBeNull();
+    test('reads an unknown theme as default-light', () => {
+        const result = SLIDE_SHOW_CONVERTER.fromJson({ ...BASE_VALID_JSON, theme: 'unknown' })!;
+        expect(result.theme).toBe('default-light');
     });
 
-    test('reads absent darkMode as null', () => {
+    test('reads absent theme as default-light', () => {
         const result = SLIDE_SHOW_CONVERTER.fromJson(BASE_VALID_JSON)!;
-        expect(result.darkMode).toBeNull();
+        expect(result.theme).toBe('default-light');
+    });
+
+    test('ignores the legacy darkMode field', () => {
+        const result = SLIDE_SHOW_CONVERTER.fromJson({ ...BASE_VALID_JSON, darkMode: true })!;
+        expect(result.theme).toBe('default-light');
     });
 });
 
-describe('SLIDE_SHOW_CONVERTER.toJson — darkMode', () => {
-    test('serializes darkMode: true', () => {
-        const show: SlideShow = { ...MINIMAL_SLIDESHOW, darkMode: true };
-        expect(SLIDE_SHOW_CONVERTER.toJson(show)!.darkMode).toBe(true);
+describe('SLIDE_SHOW_CONVERTER.toJson — theme', () => {
+    test('serializes theme: default-light', () => {
+        const show: SlideShow = { ...MINIMAL_SLIDESHOW, theme: 'default-light' };
+        expect(SLIDE_SHOW_CONVERTER.toJson(show)!.theme).toBe('default-light');
     });
 
-    test('serializes darkMode: false', () => {
-        const show: SlideShow = { ...MINIMAL_SLIDESHOW, darkMode: false };
-        expect(SLIDE_SHOW_CONVERTER.toJson(show)!.darkMode).toBe(false);
+    test('serializes theme: default-dark', () => {
+        const show: SlideShow = { ...MINIMAL_SLIDESHOW, theme: 'default-dark' };
+        expect(SLIDE_SHOW_CONVERTER.toJson(show)!.theme).toBe('default-dark');
     });
 
-    test('serializes darkMode: null as null', () => {
-        const show: SlideShow = { ...MINIMAL_SLIDESHOW, darkMode: null };
-        expect(SLIDE_SHOW_CONVERTER.toJson(show)!.darkMode).toBeNull();
-    });
-
-    test('serializes absent darkMode as null', () => {
-        expect(SLIDE_SHOW_CONVERTER.toJson(MINIMAL_SLIDESHOW)!.darkMode).toBeNull();
+    test('serializes an invalid theme as default-light', () => {
+        const show = { ...MINIMAL_SLIDESHOW, theme: 'invalid' } as unknown as SlideShow;
+        expect(SLIDE_SHOW_CONVERTER.toJson(show)!.theme).toBe('default-light');
     });
 });
 
-describe('SLIDE_SHOW_CONVERTER round-trip — darkMode', () => {
-    test('darkMode: true survives a round-trip', () => {
-        const show: SlideShow = { ...MINIMAL_SLIDESHOW, darkMode: true };
+describe('SLIDE_SHOW_CONVERTER round-trip — theme', () => {
+    test('theme: default-light survives a round-trip', () => {
+        const show: SlideShow = { ...MINIMAL_SLIDESHOW, theme: 'default-light' };
         const result = SLIDE_SHOW_CONVERTER.fromJson(SLIDE_SHOW_CONVERTER.toJson(show))!;
-        expect(result.darkMode).toBe(true);
+        expect(result.theme).toBe('default-light');
     });
 
-    test('darkMode: false survives a round-trip', () => {
-        const show: SlideShow = { ...MINIMAL_SLIDESHOW, darkMode: false };
+    test('theme: default-dark survives a round-trip', () => {
+        const show: SlideShow = { ...MINIMAL_SLIDESHOW, theme: 'default-dark' };
         const result = SLIDE_SHOW_CONVERTER.fromJson(SLIDE_SHOW_CONVERTER.toJson(show))!;
-        expect(result.darkMode).toBe(false);
-    });
-
-    test('darkMode: null survives a round-trip', () => {
-        const show: SlideShow = { ...MINIMAL_SLIDESHOW, darkMode: null };
-        const result = SLIDE_SHOW_CONVERTER.fromJson(SLIDE_SHOW_CONVERTER.toJson(show))!;
-        expect(result.darkMode).toBeNull();
-    });
-
-    test('absent darkMode survives a round-trip as null', () => {
-        const result = SLIDE_SHOW_CONVERTER.fromJson(SLIDE_SHOW_CONVERTER.toJson(MINIMAL_SLIDESHOW))!;
-        expect(result.darkMode).toBeNull();
+        expect(result.theme).toBe('default-dark');
     });
 });
 
@@ -421,8 +413,8 @@ describe('SLIDE_SHOW_CONVERTER round-trip — darkMode', () => {
 const OLDER_SHOW_ID = 'show-2026-01-01-00-00-00-000_v2' as AppId;
 const NEWER_SHOW_ID = 'show-2026-12-31-23-59-59-999_v2' as AppId;
 
-const OLDER_SLIDESHOW: SlideShow = { id: OLDER_SHOW_ID, slides: [FULL_IMAGE_SLIDE], timePerSlide: VALID_TIME_PER_SLIDE };
-const NEWER_SLIDESHOW: SlideShow = { id: NEWER_SHOW_ID, slides: [FULL_IMAGE_SLIDE], timePerSlide: VALID_TIME_PER_SLIDE };
+const OLDER_SLIDESHOW: SlideShow = { id: OLDER_SHOW_ID, slides: [FULL_IMAGE_SLIDE], timePerSlide: VALID_TIME_PER_SLIDE, theme: DEFAULT_THEME };
+const NEWER_SLIDESHOW: SlideShow = { id: NEWER_SHOW_ID, slides: [FULL_IMAGE_SLIDE], timePerSlide: VALID_TIME_PER_SLIDE, theme: DEFAULT_THEME };
 
 describe('pickNewest', () => {
     test('returns null when both arguments are undefined', () => {
@@ -458,7 +450,7 @@ describe('pickNewest', () => {
     });
 
     test('returns A when both ids are equal', () => {
-        const sameIdShow: SlideShow = { id: OLDER_SHOW_ID, slides: [], timePerSlide: VALID_TIME_PER_SLIDE };
+        const sameIdShow: SlideShow = { id: OLDER_SHOW_ID, slides: [], timePerSlide: VALID_TIME_PER_SLIDE, theme: DEFAULT_THEME };
         expect(pickNewest(OLDER_SLIDESHOW, sameIdShow)).toBe(OLDER_SLIDESHOW);
     });
 });

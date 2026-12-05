@@ -14,7 +14,7 @@ import {
     moveSlide,
     removeSlide,
     replaceSlide,
-    setDarkMode,
+    setTheme,
     touchSlideShow,
 } from '../../model/slides/SlideEditing.ts';
 import { SlideOverview } from './SlideOverview.component.tsx';
@@ -33,7 +33,7 @@ export const EditorPage = ({ onClose }: Props): ReactElement => {
     const [slideShow, setSlideShow] = useSlideShow();
     const [currentSlide] = useCurrentSlide();
     const [countdown, setCountdown] = useCountdown();
-    const darkModeId = useId();
+    const themeId = useId();
     const importInputRef = useRef<HTMLInputElement>(null);
     const allLabels = useI18n();
     const labels = allLabels.editor;
@@ -102,11 +102,11 @@ export const EditorPage = ({ onClose }: Props): ReactElement => {
                 <div className="d-flex align-items-center gap-2">
                     <Form.Check
                         type="switch"
-                        id={darkModeId}
+                        id={themeId}
                         className="mb-0 me-2"
                         label={labels.labelDarkMode}
-                        checked={slideShow.darkMode === true}
-                        onChange={event => setSlideShow(setDarkMode(slideShow, event.target.checked))}
+                        checked={slideShow.theme === 'default-dark'}
+                        onChange={event => setSlideShow(setTheme(slideShow, event.target.checked ? 'default-dark' : 'default-light'))}
                     />
                     <button
                         type="button"
@@ -163,7 +163,7 @@ export const EditorPage = ({ onClose }: Props): ReactElement => {
                         <SlideOverview
                             slides={slideShow.slides}
                             selectedSlideId={selectedSlide?.slideId ?? null}
-                            darkMode={slideShow.darkMode}
+                            theme={slideShow.theme}
                             onSelect={setSelectedSlideId}
                             onAdd={onAddSlide}
                             onDuplicate={onDuplicateSlide}
@@ -178,7 +178,7 @@ export const EditorPage = ({ onClose }: Props): ReactElement => {
                             <SlideEditor
                                 key={selectedSlide.slideId}
                                 slide={selectedSlide}
-                                darkMode={slideShow.darkMode}
+                                theme={slideShow.theme}
                                 onChange={onChangeSlide}
                             />
                         )

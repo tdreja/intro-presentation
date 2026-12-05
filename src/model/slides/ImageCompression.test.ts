@@ -23,6 +23,7 @@ function makeSlideShow(): SlideShow {
     return {
         id: 'show-2026-01-01-00-00-00-000_v2' as AppId,
         timePerSlide: Temporal.Duration.from({ seconds: 10 }),
+        theme: 'default-light',
         slides: [
             {
                 slideId: 'slide-2026-01-01-00-00-00-001_v2' as AppId,

@@ -1,6 +1,7 @@
 import { type ReactElement, useCallback, useEffect, useMemo, useState } from 'react';
 import { AppEventBus, AppEventContext } from './communication/AppEventBus.ts';
 import { findSlideOrFirst, pickNewest, SLIDE_SHOW_CONVERTER, type SlideShow } from './model/slides/SlideShow.ts';
+import { isDarkTheme } from './model/slides/Theme.ts';
 import { type AppId, newAppId } from './model/identifier/AppId.ts';
 import {
     type Countdown,
@@ -104,9 +105,13 @@ export const App = (): ReactElement => {
 
     // Theme for both the slideshow and the editor
     useEffect(() => {
-        document.documentElement.setAttribute('data-bs-theme', localSlideShow.darkMode === true ? 'dark' : 'light');
-        return () => document.documentElement.removeAttribute('data-bs-theme');
-    }, [localSlideShow.darkMode]);
+        document.body.setAttribute('x-theme', localSlideShow.theme);
+        document.body.setAttribute('data-bs-theme', isDarkTheme(localSlideShow.theme) ? 'dark' : 'light');
+        return () => {
+            document.body.removeAttribute('x-theme');
+            document.body.removeAttribute('data-bs-theme');
+        };
+    }, [localSlideShow.theme]);
 
     // Keep what was picked on startup, so other tabs and later visits see it too (older data is never overwritten).
     // Open tabs are only told when the HTML brought something newer, e.g. a downloaded presentation.

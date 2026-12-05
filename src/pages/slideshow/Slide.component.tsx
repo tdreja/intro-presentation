@@ -14,6 +14,7 @@ import {
     verticalAlignOf,
 } from '../../model/slides/Area.ts';
 import { fitScale, scaleBounds } from '../../model/slides/SlideScale.ts';
+import { isDarkTheme, type Theme } from '../../model/slides/Theme.ts';
 import { useElementSize } from '../common/useElementSize.ts';
 import { remarkLineBreaks } from './RemarkLineBreaks.ts';
 
@@ -84,12 +85,12 @@ const TextAreaComponent = ({ area }: { area: TextArea }): ReactElement => (
     </div>
 );
 
-const QrCodeAreaComponent = ({ area, darkMode }: { area: QrCodeArea, darkMode?: boolean | null }): ReactElement => (
+const QrCodeAreaComponent = ({ area, theme }: { area: QrCodeArea, theme: Theme }): ReactElement => (
     <div className={`w-100 h-100 d-flex justify-content-center area-padding ${ALIGN_ITEMS[verticalAlignOf(area)]}`}>
         <QRCodeSVG
             value={area.data}
             bgColor="transparent"
-            fgColor={darkMode === true ? QR_FG_DARK : QR_FG_LIGHT}
+            fgColor={isDarkTheme(theme) ? QR_FG_DARK : QR_FG_LIGHT}
             style={{ width: '100%', height: 'auto', maxWidth: '100%', maxHeight: '100%', aspectRatio: 1 }}
         />
     </div>
@@ -98,14 +99,14 @@ const QrCodeAreaComponent = ({ area, darkMode }: { area: QrCodeArea, darkMode?: 
 /**
  * Content of an area as shown in the slideshow, at its unscaled size.
  */
-export const AreaContent = ({ area, darkMode }: { area: Area, darkMode?: boolean | null }): ReactElement => {
+export const AreaContent = ({ area, theme }: { area: Area, theme: Theme }): ReactElement => {
     switch (area.areaType) {
         case 'image':
             return <ImageAreaComponent area={area} />;
         case 'text':
             return <TextAreaComponent area={area} />;
         case 'qr-code':
-            return <QrCodeAreaComponent area={area} darkMode={darkMode} />;
+            return <QrCodeAreaComponent area={area} theme={theme} />;
     }
 };
 
@@ -151,20 +152,20 @@ type Props = {
      * Factor between slide units and screen pixels
      */
     scale: number
-    darkMode?: boolean | null
+    theme: Theme
 };
 
 /**
  * Renders a slide at the given scale, with its areas placed on it in paint order.
  */
-export const SlideComponent = ({ slide, scale, darkMode }: Props): ReactElement => (
+export const SlideComponent = ({ slide, scale, theme }: Props): ReactElement => (
     <div
         className="slide position-relative overflow-hidden flex-shrink-0"
         style={{ width: slide.width * scale, height: slide.height * scale }}
     >
         {slide.areas.map((area, index) => (
             <AreaBox key={index} area={area} scale={scale}>
-                <AreaContent area={area} darkMode={darkMode} />
+                <AreaContent area={area} theme={theme} />
             </AreaBox>
         ))}
     </div>
@@ -172,7 +173,7 @@ export const SlideComponent = ({ slide, scale, darkMode }: Props): ReactElement 
 
 type CanvasProps = {
     slide: Slide
-    darkMode?: boolean | null
+    theme: Theme
     /**
      * Renders the scaled slide, e.g. the editor instead of the plain slide
      */
@@ -183,13 +184,13 @@ type CanvasProps = {
 /**
  * Fills the available space and scales the slide to the largest size that fits, keeping its aspect ratio, centered.
  */
-export const SlideCanvas = ({ slide, darkMode, render, className }: CanvasProps): ReactElement => {
+export const SlideCanvas = ({ slide, theme, render, className }: CanvasProps): ReactElement => {
     const ref = useRef<HTMLDivElement>(null);
     const size = useElementSize(ref);
     const scale = fitScale(slide.width, slide.height, size.width, size.height);
     return (
         <div ref={ref} className={`w-100 h-100 d-flex justify-content-center align-items-center overflow-hidden ${className ?? ''}`}>
-            {scale > 0 && (render ? render(scale) : <SlideComponent slide={slide} scale={scale} darkMode={darkMode} />)}
+            {scale > 0 && (render ? render(scale) : <SlideComponent slide={slide} scale={scale} theme={theme} />)}
         </div>
     );
 };

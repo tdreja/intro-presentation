@@ -18,7 +18,7 @@ import {
 const SLIDE_SHOW: SlideShow = {
     id: 'show-2026-11-04-12-00-00-000_v2' as AppId,
     timePerSlide: Temporal.Duration.from({ seconds: 10 }),
-    darkMode: true,
+    theme: 'default-dark',
     slides: [
         {
             slideId: 'slide-2026-11-04-12-00-00-001_v2' as AppId,

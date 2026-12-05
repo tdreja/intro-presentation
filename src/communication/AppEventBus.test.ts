@@ -25,6 +25,7 @@ const SLIDESHOW: SlideShow = {
     id: SHOW_ID,
     slides: [SLIDE],
     timePerSlide: Temporal.Duration.from({ seconds: 10 }),
+    theme: 'default-light',
 };
 
 const GO_TO_SLIDE: GoToSlideEvent = {

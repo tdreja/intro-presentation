@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import type { AppId } from '../../model/identifier/AppId.ts';
 import type { Slide } from '../../model/slides/Slide.ts';
+import type { Theme } from '../../model/slides/Theme.ts';
 import { SlideComponent } from '../slideshow/Slide.component.tsx';
 import { useI18n } from '../../i18n/I18N.ts';
 
@@ -12,7 +13,7 @@ const THUMBNAIL_WIDTH = 224;
 type Props = {
     slides: Slide[]
     selectedSlideId: AppId | null
-    darkMode?: boolean | null
+    theme: Theme
     onSelect: (slideId: AppId) => void
     onAdd: () => void
     onDuplicate: (slideId: AppId) => void
@@ -23,7 +24,7 @@ type Props = {
 /**
  * Vertical list of all slides as thumbnails, with controls to add, duplicate, remove and reorder them.
  */
-export const SlideOverview = ({ slides, selectedSlideId, darkMode, onSelect, onAdd, onDuplicate, onRemove, onMove }: Props): ReactElement => {
+export const SlideOverview = ({ slides, selectedSlideId, theme, onSelect, onAdd, onDuplicate, onRemove, onMove }: Props): ReactElement => {
     const labels = useI18n().slideOverview;
     return (
         <div className="d-flex flex-column gap-3 p-3">
@@ -48,7 +49,7 @@ export const SlideOverview = ({ slides, selectedSlideId, darkMode, onSelect, onA
                         >
                             <div className="slide-thumbnail">
                                 {/* Scaled like in the slideshow, so the thumbnail looks like the real slide */}
-                                <SlideComponent slide={slide} scale={THUMBNAIL_WIDTH / slide.width} darkMode={darkMode} />
+                                <SlideComponent slide={slide} scale={THUMBNAIL_WIDTH / slide.width} theme={theme} />
                             </div>
                         </div>
                         <div className="d-flex align-items-center gap-1">

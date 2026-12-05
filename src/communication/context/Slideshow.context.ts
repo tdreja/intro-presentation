@@ -4,6 +4,7 @@ import type { SlideShow } from '../../model/slides/SlideShow.ts';
 import { FALLBACK_APP_ID } from '../../model/identifier/AppId.ts';
 import { DEFAULT_SLIDE_HEIGHT, DEFAULT_SLIDE_WIDTH, type Slide } from '../../model/slides/Slide.ts';
 import { PLACEHOLDER_IMAGE } from '../../model/slides/Image.ts';
+import { DEFAULT_THEME } from '../../model/slides/Theme.ts';
 
 export const PLACEHOLDER_SLIDE: Slide = {
     slideId: FALLBACK_APP_ID,
@@ -18,6 +19,7 @@ export const FALLBACK_SLIDESHOW: SlideShow = {
         PLACEHOLDER_SLIDE,
     ],
     timePerSlide: Temporal.Duration.from({ seconds: 10 }),
+    theme: DEFAULT_THEME,
 };
 
 export type SlideShowState = [slideshow: SlideShow, setSlideShow: (slideShow: SlideShow) => void];

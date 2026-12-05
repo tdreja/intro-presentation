@@ -4,6 +4,7 @@ import { PLACEHOLDER_IMAGE } from './Image.ts';
 import { createSlideId, DEFAULT_SLIDE_HEIGHT, DEFAULT_SLIDE_WIDTH, type Slide } from './Slide.ts';
 import type { Area, AreaType, Bounds } from './Area.ts';
 import type { SlideShow } from './SlideShow.ts';
+import type { Theme } from './Theme.ts';
 
 /**
  * Smallest width and height (in slide units) an area can be resized to in the editor.
@@ -158,13 +159,13 @@ export function touchSlideShow(slideShow: SlideShow, slides: Slide[]): SlideShow
 }
 
 /**
- * Switches the slideshow (and the editor) between the dark and the light theme.
+ * Switches the slideshow (and the editor) to the given theme.
  */
-export function setDarkMode(slideShow: SlideShow, darkMode: boolean): SlideShow {
-    if ((slideShow.darkMode === true) === darkMode) {
+export function setTheme(slideShow: SlideShow, theme: Theme): SlideShow {
+    if (slideShow.theme === theme) {
         return slideShow;
     }
-    return touchSlideShow({ ...slideShow, darkMode }, slideShow.slides);
+    return touchSlideShow({ ...slideShow, theme }, slideShow.slides);
 }
 
 /**

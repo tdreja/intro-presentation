@@ -1,6 +1,7 @@
 import { type PointerEvent, type ReactElement, type ReactNode, useRef, useState } from 'react';
 import type { Slide } from '../../model/slides/Slide.ts';
 import type { Area, AreaType, Bounds } from '../../model/slides/Area.ts';
+import type { Theme } from '../../model/slides/Theme.ts';
 import { addArea, fillSlide, moveArea, removeArea, setAreaBounds, updateArea } from '../../model/slides/SlideEditing.ts';
 import { AreaBox, AreaContent, SlideCanvas } from '../slideshow/Slide.component.tsx';
 import { AreaToolbar } from './AreaToolbar.component.tsx';
@@ -127,7 +128,7 @@ type EditableAreaProps = {
      * Element in the toolbar above the slide that takes the formatting bar of a text area
      */
     textToolbar: HTMLElement | null
-    darkMode?: boolean | null
+    theme: Theme
     onSelect: () => void
     onUpdate: (area: Area) => void
     onFill: (direction: 'width' | 'height') => void
@@ -188,21 +189,21 @@ const EditableArea = (props: EditableAreaProps): ReactElement => {
                         onUpdate={props.onUpdate}
                     />
                 )
-                : <AreaContent area={area} darkMode={props.darkMode} />}
+                : <AreaContent area={area} theme={props.theme} />}
         </AreaBox>
     );
 };
 
 type Props = {
     slide: Slide
-    darkMode?: boolean | null
+    theme: Theme
     onChange: (slide: Slide) => void
 };
 
 /**
  * The selected slide, scaled to fit, with its areas to select, move and resize. The toolbar on top edits the selected area.
  */
-export const SlideEditor = ({ slide, darkMode, onChange }: Props): ReactElement => {
+export const SlideEditor = ({ slide, theme, onChange }: Props): ReactElement => {
     const labels = useI18n();
     const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
     // Bounds while an area is being moved or resized; only committed (and broadcast) when the pointer is released
@@ -260,6 +261,7 @@ export const SlideEditor = ({ slide, darkMode, onChange }: Props): ReactElement 
             >
                 <SlideCanvas
                     slide={shown}
+                    theme={theme}
                     render={scale => (
                         <div
                             className="slide position-relative bg-body shadow-sm flex-shrink-0"
@@ -274,7 +276,7 @@ export const SlideEditor = ({ slide, darkMode, onChange }: Props): ReactElement 
                                     dragging={draft !== null}
                                     canvas={canvas}
                                     textToolbar={textToolbar}
-                                    darkMode={darkMode}
+                                    theme={theme}
                                     onSelect={() => setSelectedIndex(index)}
                                     onUpdate={updated => onChange(updateArea(slide, index, { ...updated, ...boundsOf(slide.areas[index]) }))}
                                     onFill={direction => onChange(fillSlide(slide, index, direction))}
