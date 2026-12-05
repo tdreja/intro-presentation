@@ -1,9 +1,9 @@
 import type { DirectJsonConverter } from '../json/json.ts';
 
 /**
- * Visual theme of a slideshow. Currently only a light and a dark default theme exist.
+ * Visual theme of a slideshow.
  */
-export type Theme = 'default-light' | 'default-dark';
+export type Theme = 'default-light' | 'default-dark' | 'christmas';
 
 /**
  * Theme used when a slideshow has no (valid) theme, e.g. data from before themes were stored.
@@ -11,11 +11,17 @@ export type Theme = 'default-light' | 'default-dark';
 export const DEFAULT_THEME: Theme = 'default-light';
 
 export function isTheme(value: unknown): value is Theme {
-    return value === 'default-light' || value === 'default-dark';
+    return value === 'default-light' || value === 'default-dark' || value === 'christmas';
 }
 
 export function isDarkTheme(theme: Theme): boolean {
-    return theme === 'default-dark';
+    return theme === 'default-dark' || theme === 'christmas';
+}
+
+export type BackgroundKind = 'streaks' | 'snow';
+
+export function backgroundKindOf(theme: Theme): BackgroundKind {
+    return theme === 'christmas' ? 'snow' : 'streaks';
 }
 
 /**

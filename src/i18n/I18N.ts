@@ -68,7 +68,10 @@ export interface SlideShowLabels {
  */
 export interface EditorLabels {
     title: string
-    labelDarkMode: string
+    labelTheme: string
+    themeDefaultLight: string
+    themeDefaultDark: string
+    themeChristmas: string
     actionDownload: string
     tooltipDownload: string
     actionDownloadJson: string

@@ -359,6 +359,11 @@ describe('SLIDE_SHOW_CONVERTER.fromJson — theme', () => {
         expect(result.theme).toBe('default-dark');
     });
 
+    test('reads theme: christmas', () => {
+        const result = SLIDE_SHOW_CONVERTER.fromJson({ ...BASE_VALID_JSON, theme: 'christmas' })!;
+        expect(result.theme).toBe('christmas');
+    });
+
     test('reads an unknown theme as default-light', () => {
         const result = SLIDE_SHOW_CONVERTER.fromJson({ ...BASE_VALID_JSON, theme: 'unknown' })!;
         expect(result.theme).toBe('default-light');
@@ -386,6 +391,11 @@ describe('SLIDE_SHOW_CONVERTER.toJson — theme', () => {
         expect(SLIDE_SHOW_CONVERTER.toJson(show)!.theme).toBe('default-dark');
     });
 
+    test('serializes theme: christmas', () => {
+        const show: SlideShow = { ...MINIMAL_SLIDESHOW, theme: 'christmas' };
+        expect(SLIDE_SHOW_CONVERTER.toJson(show)!.theme).toBe('christmas');
+    });
+
     test('serializes an invalid theme as default-light', () => {
         const show = { ...MINIMAL_SLIDESHOW, theme: 'invalid' } as unknown as SlideShow;
         expect(SLIDE_SHOW_CONVERTER.toJson(show)!.theme).toBe('default-light');
@@ -403,6 +413,12 @@ describe('SLIDE_SHOW_CONVERTER round-trip — theme', () => {
         const show: SlideShow = { ...MINIMAL_SLIDESHOW, theme: 'default-dark' };
         const result = SLIDE_SHOW_CONVERTER.fromJson(SLIDE_SHOW_CONVERTER.toJson(show))!;
         expect(result.theme).toBe('default-dark');
+    });
+
+    test('theme: christmas survives a round-trip', () => {
+        const show: SlideShow = { ...MINIMAL_SLIDESHOW, theme: 'christmas' };
+        const result = SLIDE_SHOW_CONVERTER.fromJson(SLIDE_SHOW_CONVERTER.toJson(show))!;
+        expect(result.theme).toBe('christmas');
     });
 });
 

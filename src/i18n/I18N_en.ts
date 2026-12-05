@@ -11,7 +11,10 @@ export const i18n_en: Labels = {
     },
     editor: {
         title: 'Slideshow editor',
-        labelDarkMode: 'Dark mode',
+        labelTheme: 'Theme',
+        themeDefaultLight: 'Light',
+        themeDefaultDark: 'Dark',
+        themeChristmas: 'Christmas',
         actionDownload: 'Download',
         tooltipDownload: 'Download this page with the current slideshow and countdown',
         actionDownloadJson: 'JSON',

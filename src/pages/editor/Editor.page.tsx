@@ -7,6 +7,7 @@ import { downloadPresentation, downloadPresentationJson, parsePresentationJson }
 import { type AppId, newAppId } from '../../model/identifier/AppId.ts';
 import { findSlide, indexOfSlide } from '../../model/slides/SlideShow.ts';
 import { createSlideId, type Slide } from '../../model/slides/Slide.ts';
+import type { Theme } from '../../model/slides/Theme.ts';
 import {
     addSlide,
     createSlide,
@@ -100,14 +101,18 @@ export const EditorPage = ({ onClose }: Props): ReactElement => {
             >
                 <span className="navbar-brand mb-0 h1 fs-5">{labels.title}</span>
                 <div className="d-flex align-items-center gap-2">
-                    <Form.Check
-                        type="switch"
+                    <Form.Select
                         id={themeId}
-                        className="mb-0 me-2"
-                        label={labels.labelDarkMode}
-                        checked={slideShow.theme === 'default-dark'}
-                        onChange={event => setSlideShow(setTheme(slideShow, event.target.checked ? 'default-dark' : 'default-light'))}
-                    />
+                        className="w-auto mb-0 me-2"
+                        aria-label={labels.labelTheme}
+                        title={labels.labelTheme}
+                        value={slideShow.theme}
+                        onChange={event => setSlideShow(setTheme(slideShow, event.target.value as Theme))}
+                    >
+                        <option value="default-light">{labels.themeDefaultLight}</option>
+                        <option value="default-dark">{labels.themeDefaultDark}</option>
+                        <option value="christmas">{labels.themeChristmas}</option>
+                    </Form.Select>
                     <button
                         type="button"
                         className="btn btn-sm btn-outline-primary"

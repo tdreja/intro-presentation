@@ -5,6 +5,64 @@
     --overview-width: 262px;
 }
 
+/*
+ * Christmas: dark theme with evergreen colors instead of Bootstrap's blueish dark palette.
+ * Only variables are overridden, so Bootstrap components keep their behavior.
+ */
+body[x-theme="christmas"] {
+    color-scheme: dark;
+    --bs-body-bg: #06110b;
+    --bs-body-bg-rgb: 6, 17, 11;
+    --bs-body-color: #e8f4ec;
+    --bs-body-color-rgb: 232, 244, 236;
+    --bs-secondary-bg: #0b1a11;
+    --bs-secondary-bg-rgb: 11, 26, 17;
+    --bs-tertiary-bg: #102418;
+    --bs-tertiary-bg-rgb: 16, 36, 24;
+    --bs-secondary-color: rgba(232, 244, 236, 0.75);
+    --bs-emphasis-color: #ffffff;
+    --bs-heading-color: #ffffff;
+    --bs-border-color: #1c3a28;
+    --bs-primary: #1b5e3a;
+    --bs-primary-rgb: 27, 94, 58;
+    --bs-primary-text-emphasis: #78b991;
+    --bs-primary-bg-subtle: #07130c;
+    --bs-primary-border-subtle: #153d27;
+    --bs-link-color: #63ad7f;
+    --bs-link-hover-color: #83c79b;
+    --bs-info: #4a9163;
+    --bs-info-rgb: 74, 145, 99;
+    --bs-success: #1b5e3a;
+    --bs-success-rgb: 27, 94, 58;
+}
+
+/* Bootstrap buttons use static primary colors, so they need explicit evergreen overrides */
+body[x-theme="christmas"] .btn-primary {
+    --bs-btn-bg: #1b5e3a;
+    --bs-btn-border-color: #1b5e3a;
+    --bs-btn-hover-bg: #164d30;
+    --bs-btn-hover-border-color: #123f27;
+    --bs-btn-focus-shadow-rgb: 27, 94, 58;
+    --bs-btn-active-bg: #123f27;
+    --bs-btn-active-border-color: #0d3220;
+    --bs-btn-disabled-bg: #1b5e3a;
+    --bs-btn-disabled-border-color: #1b5e3a;
+}
+
+body[x-theme="christmas"] .btn-outline-primary {
+    --bs-btn-color: #4f9c6b;
+    --bs-btn-border-color: #2b7047;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #1b5e3a;
+    --bs-btn-hover-border-color: #1b5e3a;
+    --bs-btn-focus-shadow-rgb: 43, 112, 71;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #123f27;
+    --bs-btn-active-border-color: #123f27;
+    --bs-btn-disabled-color: #3e7f59;
+    --bs-btn-disabled-border-color: #1c3a28;
+}
+
 .slide-dot {
     position: relative;
     width: 10px;
@@ -156,7 +214,7 @@
     }
 }
 
-/* Background of the slideshow: a slight gradient with streaks flying across it, behind everything else */
+/* Background of the slideshow: a slight gradient with streaks or snowflakes flying across it, behind everything else */
 .slideshow-background {
     position: absolute;
     inset: 0;
@@ -167,6 +225,14 @@
         radial-gradient(ellipse at 15% 10%, color-mix(in srgb, var(--bs-primary) 12%, transparent), transparent 60%),
         radial-gradient(ellipse at 85% 90%, color-mix(in srgb, var(--bs-info) 10%, transparent), transparent 60%),
         linear-gradient(160deg, var(--bs-body-bg), color-mix(in srgb, var(--bs-body-bg) 92%, var(--bs-primary)));
+}
+
+/* Christmas background: evergreen tones and a hint of snowy white instead of the blueish accents */
+body[x-theme="christmas"] .slideshow-background {
+    background:
+        radial-gradient(ellipse at 15% 10%, rgba(74, 145, 99, 0.14), transparent 60%),
+        radial-gradient(ellipse at 85% 90%, rgba(255, 255, 255, 0.06), transparent 60%),
+        linear-gradient(160deg, var(--bs-body-bg), color-mix(in srgb, var(--bs-body-bg) 88%, #1c3a28));
 }
 
 /* Everything else of the slideshow is drawn above the background */
@@ -199,8 +265,33 @@
     to   { transform: translateX(140vw); }
 }
 
+/* Snowflakes of the Christmas theme: small white dots falling from above, swaying slightly sideways */
+.slideshow-snowflakes {
+    position: absolute;
+    inset: 0;
+}
+
+.slideshow-snowflake {
+    position: absolute;
+    top: -10%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffffff, rgba(255, 255, 255, 0.65) 45%, rgba(255, 255, 255, 0.15) 70%);
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
+    animation-name: slideshow-snowfall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform;
+}
+
+@keyframes slideshow-snowfall {
+    0%   { transform: translate3d(0, -10vh, 0); }
+    50%  { transform: translate3d(var(--snow-drift, 0px), 50vh, 0); }
+    100% { transform: translate3d(calc(var(--snow-drift, 0px) * -1), 110vh, 0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .slideshow-streaks {
+    .slideshow-streaks,
+    .slideshow-snowflakes {
         display: none;
     }
 }

@@ -203,6 +203,7 @@ describe('slide operations', () => {
         expect(dark.slides).toBe(SHOW.slides);
         expect(dark.id > SHOW.id).toBe(true);
         expect(setTheme(dark, 'default-light').theme).toBe('default-light');
+        expect(setTheme(dark, 'christmas').theme).toBe('christmas');
     });
 
     test('setTheme keeps the slideshow when nothing changes', () => {

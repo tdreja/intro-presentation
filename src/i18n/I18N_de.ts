@@ -11,7 +11,10 @@ export const i18n_de: Labels = {
     },
     editor: {
         title: 'Präsentations-Editor',
-        labelDarkMode: 'Dunkelmodus',
+        labelTheme: 'Design',
+        themeDefaultLight: 'Hell',
+        themeDefaultDark: 'Dunkel',
+        themeChristmas: 'Weihnachten',
         actionDownload: 'Herunterladen',
         tooltipDownload: 'Diese Seite mit der aktuellen Präsentation und dem Countdown herunterladen',
         actionDownloadJson: 'JSON',

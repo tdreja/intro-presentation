@@ -40,7 +40,7 @@ export const SlideShowPage = ({ onOpenEditor }: Props): ReactElement => {
 
     return (
         <div style={{ height: '100vh', display: 'flex', flexDirection: 'column' }} className="position-relative">
-            <SlideShowBackground />
+            <SlideShowBackground theme={slideshow.theme} />
             <div className="flex-grow-1 overflow-hidden position-relative">
                 {renderSlide()}
                 <button
